@@ -1,0 +1,61 @@
+# Deploy this compose file on any additional Plex server(s) you want to monitor
+# from your central Prometheus + Grafana stack on TrueNAS.
+
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cadvisor
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices:
+      - /dev/kmsg:/dev/kmsg
+
+  intel-gpu-exporter:
+    image: ghcr.io/onedr0p/intel-gpu-exporter:rolling
+    container_name: intel-gpu-exporter
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    ports:
+      - "8081:8080"
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - /dev/dri:/dev/dri:ro
+
+  plex-exporter:
+    image: ghcr.io/cplieger/plex-exporter:latest
+    container_name: plex-exporter
+    restart: unless-stopped
+    ports:
+      - "9594:9594"
+    environment:
+      - PLEX_URL=http://host.docker.internal:32400
+      - PLEX_TOKEN=your-plex-admin-token
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

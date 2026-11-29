@@ -1,0 +1,103 @@
+# TrueNAS SCALE Custom App YAML (Apps > Discover Apps > Custom App > Install via YAML)
+# Before deploying:
+#   1. Replace "/mnt/tank/appdata/monitoring" with your TrueNAS dataset path.
+#   2. Set GF_SECURITY_ADMIN_PASSWORD, PLEX_URL, and PLEX_TOKEN inline below.
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - /mnt/tank/appdata/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - /mnt/tank/appdata/monitoring/data/prometheus:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=change-this-password
+      - TZ=America/New_York
+    volumes:
+      - /mnt/tank/appdata/monitoring/data/grafana:/var/lib/grafana
+      - /mnt/tank/appdata/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - /mnt/tank/appdata/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - monitoring
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - monitoring
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cadvisor
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    networks:
+      - monitoring
+
+  intel-gpu-exporter:
+    image: ghcr.io/onedr0p/intel-gpu-exporter:rolling
+    container_name: intel-gpu-exporter
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - /dev/dri:/dev/dri:ro
+    networks:
+      - monitoring
+
+  plex-exporter:
+    image: ghcr.io/cplieger/plex-exporter:latest
+    container_name: plex-exporter
+    restart: unless-stopped
+    environment:
+      - PLEX_URL=http://host.docker.internal:32400
+      - PLEX_TOKEN=your-plex-admin-token
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge

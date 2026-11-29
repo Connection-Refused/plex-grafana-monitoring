@@ -1,0 +1,304 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "targets": [
+        {
+          "expr": "100 - (avg by (server) (rate(node_cpu_seconds_total{mode=\"idle\",server=~\"$server\"}[1m])) * 100)",
+          "legendFormat": "{{server}}"
+        }
+      ],
+      "title": "Host CPU Usage",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{server=~\"$server\"} / node_memory_MemTotal_bytes{server=~\"$server\"}))",
+          "legendFormat": "{{server}}"
+        }
+      ],
+      "title": "Host RAM Usage",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "targets": [
+        {
+          "expr": "igpu_engines_video_0_busy{server=~\"$server\"}",
+          "legendFormat": "{{server}} Video 0"
+        }
+      ],
+      "title": "Intel GPU Video Engine (QuickSync)",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "yellow", "value": 15 },
+              { "color": "red", "value": 30 }
+            ]
+          },
+          "unit": "watt"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "targets": [
+        {
+          "expr": "igpu_power_gpu{server=~\"$server\"}",
+          "legendFormat": "{{server}} GPU"
+        }
+      ],
+      "title": "Intel GPU Power",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "100 - (avg by (server) (rate(node_cpu_seconds_total{mode=\"idle\",server=~\"$server\"}[1m])) * 100)",
+          "legendFormat": "{{server}} CPU %"
+        },
+        {
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{server=~\"$server\"} / node_memory_MemTotal_bytes{server=~\"$server\"}))",
+          "legendFormat": "{{server}} RAM %"
+        }
+      ],
+      "title": "Host CPU & RAM Utilization",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "id": 6,
+      "targets": [
+        {
+          "expr": "igpu_engines_video_0_busy{server=~\"$server\"}",
+          "legendFormat": "{{server}} Video (VDBOX)"
+        },
+        {
+          "expr": "igpu_engines_video_enhance_0_busy{server=~\"$server\"}",
+          "legendFormat": "{{server}} Video Enhance (VEBOX)"
+        },
+        {
+          "expr": "igpu_engines_render_3d_0_busy{server=~\"$server\"}",
+          "legendFormat": "{{server}} Render 3D"
+        },
+        {
+          "expr": "igpu_engines_blitter_0_busy{server=~\"$server\"}",
+          "legendFormat": "{{server}} Blitter"
+        }
+      ],
+      "title": "Intel GPU Engine Utilization",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "id": 7,
+      "targets": [
+        {
+          "expr": "sum by (name, server) (rate(container_cpu_usage_seconds_total{name=~\".*plex.*\",server=~\"$server\"}[1m]))",
+          "legendFormat": "{{server}} / {{name}}"
+        }
+      ],
+      "title": "Plex Container CPU Usage (Cores)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "bytes"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "id": 8,
+      "targets": [
+        {
+          "expr": "container_memory_working_set_bytes{name=~\".*plex.*\",server=~\"$server\"}",
+          "legendFormat": "{{server}} / {{name}}"
+        }
+      ],
+      "title": "Plex Container RAM Usage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "megahertz"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "id": 9,
+      "targets": [
+        {
+          "expr": "igpu_frequency_actual{server=~\"$server\"}",
+          "legendFormat": "{{server}} Actual MHz"
+        },
+        {
+          "expr": "igpu_frequency_requested{server=~\"$server\"}",
+          "legendFormat": "{{server}} Requested MHz"
+        }
+      ],
+      "title": "Intel GPU Clock Frequency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "watt"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "id": 10,
+      "targets": [
+        {
+          "expr": "igpu_power_gpu{server=~\"$server\"}",
+          "legendFormat": "{{server}} GPU Power"
+        },
+        {
+          "expr": "igpu_power_package{server=~\"$server\"}",
+          "legendFormat": "{{server}} Package Power"
+        }
+      ],
+      "title": "Intel GPU & Package Power",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["plex", "intel-gpu", "truenas"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": "Prometheus",
+        "includeAll": true,
+        "multi": true,
+        "name": "server",
+        "query": "label_values(node_uname_info, server)",
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "Plex Server Resources (CPU, RAM, Intel GPU)",
+  "uid": "plex-server-resources",
+  "version": 1
+}

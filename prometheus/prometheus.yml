@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          server: 'plex-main'
+      # Add additional Plex servers here:
+      # - targets: ['192.168.1.51:9100']
+      #   labels:
+      #     server: 'plex-beta'
+
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          server: 'plex-main'
+      # - targets: ['192.168.1.51:8080']
+      #   labels:
+      #     server: 'plex-beta'
+
+  - job_name: 'intel-gpu'
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['intel-gpu-exporter:8080']
+        labels:
+          server: 'plex-main'
+      # - targets: ['192.168.1.51:8081']
+      #   labels:
+      #     server: 'plex-beta'
+
+  - job_name: 'plex'
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['plex-exporter:9594']
+        labels:
+          server: 'plex-main'
+      # - targets: ['192.168.1.51:9594']
+      #   labels:
+      #     server: 'plex-beta'
